@@ -24,6 +24,7 @@ return [
     'allowed_origins_patterns' => [
         '#.*\.bmo$#',
         '#.*\.capihouse\.com\.br$#',
+        '#.*\.capyhouse\.com\.br$#',
         '#.*\.pages\.dev$#',
     ],
 

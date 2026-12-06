@@ -26,3 +26,8 @@ Schedule::command('letterboxd:sync')
 Schedule::command('xbox:sync')
     ->hourly()
     ->name('capihouse-hourly-xbox-sync');
+
+Schedule::command('capystock:check-low-stock')
+    ->timezone('America/Sao_Paulo')
+    ->dailyAt('09:00')
+    ->name('capystock-daily-low-stock-alerts');

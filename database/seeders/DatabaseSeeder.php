@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             FeelingSeeder::class,
             FeedPostsSeeder::class,
             CapsuleMemoriesSeeder::class,
+            PantryCategorySeeder::class,
+            PantryCitySeeder::class,
         ]);
     }
 }
