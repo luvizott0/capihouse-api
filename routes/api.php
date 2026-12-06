@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\CapsuleController;
 use App\Http\Controllers\Api\CapyFlixController;
 use App\Http\Controllers\Api\CapyGamesController;
 use App\Http\Controllers\Api\CapyShowTimeController;
+use App\Http\Controllers\Api\CapyStockController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GameReviewController;
 use App\Http\Controllers\Api\GroupController;
@@ -227,6 +228,65 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/disconnect/steam', [CapyGamesController::class, 'disconnectSteam']);
             Route::post('/sync/steam', [CapyGamesController::class, 'syncSteam']);
             Route::post('/sync/xbox', [CapyGamesController::class, 'syncXbox']);
+        });
+
+        // CapyStock (Estoque Doméstico, Lista Inteligente & Preços Colaborativos)
+        Route::prefix('capystock')->group(function () {
+            Route::get('/dashboard', [CapyStockController::class, 'dashboard']);
+            Route::get('/alerts', [CapyStockController::class, 'alerts']);
+            Route::post('/alerts/{id}/read', [CapyStockController::class, 'markAlertRead']);
+            Route::post('/alerts/read-all', [CapyStockController::class, 'markAllAlertsRead']);
+
+            // Casa compartilhada & convites
+            Route::get('/household', [CapyStockController::class, 'householdShow']);
+            Route::put('/household', [CapyStockController::class, 'householdUpdate']);
+            Route::get('/household/search-users', [CapyStockController::class, 'searchCommunityUsers']);
+            Route::post('/household/invite', [CapyStockController::class, 'inviteMember']);
+            Route::post('/household/invites/{inviteId}/respond', [CapyStockController::class, 'respondInvite']);
+            Route::delete('/household/members/{userId}', [CapyStockController::class, 'removeMember']);
+
+            // Locais de armazenamento customizáveis por casa
+            Route::get('/locations', [CapyStockController::class, 'locations']);
+            Route::post('/locations', [CapyStockController::class, 'storeLocation']);
+            Route::delete('/locations/{id}', [CapyStockController::class, 'destroyLocation']);
+
+            // Catálogo & Estabelecimentos colaborativos
+            Route::get('/categories', [CapyStockController::class, 'categories']);
+            Route::get('/cities', [CapyStockController::class, 'cities']);
+            Route::post('/cities', [CapyStockController::class, 'storeCity']);
+            Route::get('/products', [CapyStockController::class, 'products']);
+            Route::post('/products', [CapyStockController::class, 'storeProduct']);
+            Route::get('/stores', [CapyStockController::class, 'stores']);
+            Route::post('/stores', [CapyStockController::class, 'storeCreate']);
+
+            // Estoque doméstico (Minha Casa)
+            Route::get('/items', [CapyStockController::class, 'items']);
+            Route::post('/items', [CapyStockController::class, 'storeItem']);
+            Route::get('/items/{id}', [CapyStockController::class, 'showItem']);
+            Route::put('/items/{id}', [CapyStockController::class, 'updateItem']);
+            Route::delete('/items/{id}', [CapyStockController::class, 'destroyItem']);
+            Route::post('/items/{id}/consume', [CapyStockController::class, 'consumeItem']);
+
+            // Compras
+            Route::get('/purchases', [CapyStockController::class, 'purchases']);
+            Route::post('/purchases', [CapyStockController::class, 'storePurchase']);
+            Route::delete('/purchases/{id}', [CapyStockController::class, 'destroyPurchase']);
+
+            // Lista de compras & checkout
+            Route::get('/shopping-list', [CapyStockController::class, 'shoppingList']);
+            Route::post('/shopping-list', [CapyStockController::class, 'addShoppingItem']);
+            Route::patch('/shopping-list/{id}', [CapyStockController::class, 'updateShoppingItem']);
+            Route::delete('/shopping-list/{id}', [CapyStockController::class, 'destroyShoppingItem']);
+            Route::post('/shopping-list/checkout', [CapyStockController::class, 'checkoutShoppingList']);
+
+            // Leitura de Nota Fiscal (OCR + Laya AI)
+            Route::get('/receipts/status', [CapyStockController::class, 'receiptStatus']);
+            Route::post('/receipts/parse', [CapyStockController::class, 'parseReceipt']);
+
+            // Preços & Estatísticas
+            Route::get('/prices/products/{productId}', [CapyStockController::class, 'productPrices']);
+            Route::get('/prices/cheapest-stores', [CapyStockController::class, 'cheapestStores']);
+            Route::get('/stats/spending', [CapyStockController::class, 'spendingStats']);
         });
 
         // Admin
