@@ -59,4 +59,16 @@ return [
         'language' => env('TMDB_LANGUAGE', 'pt-BR'),
     ],
 
+    'laya' => [
+        'enabled' => filter_var(env('LAYA_AI_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'url' => rtrim((string) env('LAYA_AI_URL', 'http://capihouse-laya:8090'), '/'),
+        'api_key' => env('LAYA_AI_KEY', ''),
+        'timeout' => (int) env('LAYA_AI_TIMEOUT', 12),
+    ],
+
+    'capystock_ocr' => [
+        'url' => rtrim((string) env('CAPYSTOCK_OCR_URL', 'http://capystock-ocr:8091'), '/'),
+        'timeout' => (int) env('CAPYSTOCK_OCR_TIMEOUT', 30),
+    ],
+
 ];
