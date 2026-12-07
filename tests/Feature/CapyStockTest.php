@@ -572,4 +572,44 @@ class CapyStockTest extends TestCase
             ->assertOk()
             ->assertJsonCount(2, 'items');
     }
+
+    public function test_can_edit_product_and_store_after_creation(): void
+    {
+        $user = $this->createApprovedUser('Calebe', 'calebe');
+        Sanctum::actingAs($user);
+
+        $productId = $this->postJson('/api/capystock/products', [
+            'name' => 'CAF TOR ERRADO',
+            'pricing_mode' => 'unit',
+        ])->assertCreated()->json('product.id');
+
+        $this->putJson("/api/capystock/products/{$productId}", [
+            'name' => 'Café Torrado',
+            'package_size' => 500,
+            'package_unit' => 'g',
+            'brand' => 'Pilão',
+        ])->assertOk()
+            ->assertJsonPath('product.name', 'Café Torrado')
+            ->assertJsonPath('product.package_label', '500g');
+
+        $storeId = $this->postJson('/api/capystock/stores', [
+            'name' => 'MERCD ERRADO LTDA',
+            'type' => 'mercado',
+            'city' => 'Jacarezinho',
+            'state' => 'PR',
+        ])->assertCreated()->json('store.id');
+
+        $this->putJson("/api/capystock/stores/{$storeId}", [
+            'name' => 'Supermercado Molinis',
+            'type' => 'atacarejo',
+            'neighborhood' => 'Centro',
+            'city' => 'Jacarezinho',
+            'state' => 'PR',
+        ])->assertOk()
+            ->assertJsonPath('store.name', 'Supermercado Molinis')
+            ->assertJsonPath('store.type', 'atacarejo')
+            ->assertJsonPath('store.neighborhood', 'Centro');
+
+        $this->deleteJson("/api/capystock/stores/{$storeId}")->assertOk();
+    }
 }
