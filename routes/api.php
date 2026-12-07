@@ -256,8 +256,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/cities', [CapyStockController::class, 'storeCity']);
             Route::get('/products', [CapyStockController::class, 'products']);
             Route::post('/products', [CapyStockController::class, 'storeProduct']);
+            Route::put('/products/{id}', [CapyStockController::class, 'updateProduct']);
             Route::get('/stores', [CapyStockController::class, 'stores']);
             Route::post('/stores', [CapyStockController::class, 'storeCreate']);
+            Route::put('/stores/{id}', [CapyStockController::class, 'updateStore']);
+            Route::delete('/stores/{id}', [CapyStockController::class, 'destroyStore']);
 
             // Estoque doméstico (Minha Casa)
             Route::get('/items', [CapyStockController::class, 'items']);

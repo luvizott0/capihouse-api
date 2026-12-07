@@ -458,6 +458,55 @@ class CapyStockController extends Controller
         return response()->json(['product' => $product->load('category'), 'existed' => false], 201);
     }
 
+    public function updateProduct(Request $request, int $id): JsonResponse
+    {
+        $product = PantryProduct::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:160',
+            'brand' => 'nullable|string|max:100',
+            'category_id' => 'nullable|integer|exists:pantry_categories,id',
+            'barcode' => 'nullable|string|max:64',
+            'pricing_mode' => 'sometimes|in:unit,weight',
+            'default_stock_unit' => 'sometimes|string|max:24',
+            'default_portion_grams' => 'nullable|integer|min:1|max:50000',
+            'package_size' => 'nullable|numeric|min:0.001|max:100000',
+            'package_unit' => 'nullable|in:g,kg,ml,L,un',
+        ]);
+
+        $nextName = array_key_exists('name', $validated) ? trim($validated['name']) : $product->name;
+        $nextSize = array_key_exists('package_size', $validated)
+            ? ($validated['package_size'] !== null ? (float) $validated['package_size'] : null)
+            : $product->package_size;
+        $nextUnit = array_key_exists('package_unit', $validated)
+            ? $validated['package_unit']
+            : $product->package_unit;
+
+        $canonicalKey = PantryProduct::buildCanonicalKey($nextName, $nextSize, $nextUnit);
+
+        $conflict = PantryProduct::query()
+            ->where('normalized_name', $canonicalKey)
+            ->where('id', '!=', $product->id)
+            ->first();
+
+        if ($conflict) {
+            return response()->json([
+                'message' => "Já existe outro produto no catálogo com esse nome e tamanho ({$conflict->name}".($conflict->package_label ? " {$conflict->package_label}" : '').').',
+            ], 422);
+        }
+
+        if (array_key_exists('name', $validated)) {
+            $validated['name'] = $nextName;
+        }
+        if (array_key_exists('brand', $validated)) {
+            $validated['brand'] = $validated['brand'] ? trim($validated['brand']) : null;
+        }
+
+        $product->update($validated);
+
+        return response()->json(['product' => $product->fresh('category')]);
+    }
+
     public function stores(Request $request): JsonResponse
     {
         $household = $this->resolveHousehold($request);
@@ -533,6 +582,50 @@ class CapyStockController extends Controller
         ]);
 
         return response()->json(['store' => $store, 'existed' => false], 201);
+    }
+
+    public function updateStore(Request $request, int $id): JsonResponse
+    {
+        $store = PantryStore::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:140',
+            'type' => 'sometimes|in:mercado,atacarejo,farmacia,hortifruti,acougue,padaria,petshop,online,outro',
+            'neighborhood' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:120',
+            'state' => 'nullable|string|size:2',
+        ]);
+
+        if (array_key_exists('name', $validated)) {
+            $validated['name'] = trim($validated['name']);
+        }
+        if (array_key_exists('neighborhood', $validated)) {
+            $validated['neighborhood'] = $validated['neighborhood'] ? trim($validated['neighborhood']) : null;
+        }
+        if (array_key_exists('city', $validated)) {
+            $validated['city'] = $validated['city'] ? trim($validated['city']) : null;
+        }
+        if (array_key_exists('state', $validated)) {
+            $validated['state'] = $validated['state'] ? strtoupper(trim($validated['state'])) : null;
+        }
+
+        $city = $validated['city'] ?? $store->city;
+        $state = $validated['state'] ?? $store->state;
+        if ($city && $state) {
+            $this->householdService->ensureCity($city, $state, $request->user()->id);
+        }
+
+        $store->update($validated);
+
+        return response()->json(['store' => $store->fresh()]);
+    }
+
+    public function destroyStore(int $id): JsonResponse
+    {
+        $store = PantryStore::findOrFail($id);
+        $store->delete();
+
+        return response()->json(['message' => 'Estabelecimento removido com sucesso.']);
     }
 
     // =========================================================================
